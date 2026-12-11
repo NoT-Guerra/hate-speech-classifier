@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+# Dataset is downloaded by scripts/download_data.py, models and figures are generated
+data/
+models/
+reports/
