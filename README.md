@@ -7,10 +7,6 @@
 Classification of tweets into **hate speech**, **offensive language** or **neither**, with
 TF-IDF features and linear models.
 
-> **About this project.** This is a reconstruction of the team project I worked on during the
-> **Maggioli Bootcamp 2022**. The original code was not kept, so the pipeline has been rebuilt
-> from scratch on a **public dataset** (below). The original work was done as a team.
-
 > ⚠️ The dataset contains offensive and hateful language.
 
 ## Dataset
