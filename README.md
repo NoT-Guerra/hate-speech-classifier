@@ -28,7 +28,8 @@ The dataset is **not** committed: it is downloaded on first use into `data/`.
 1. **Preprocessing** (`preprocess.py`): unescape HTML, replace URLs and @mentions with
    placeholders, drop `RT`, keep hashtag words, lowercase, squeeze elongated letters.
 2. **Features**: word 1–2-grams + character 2–5-grams (TF-IDF, sublinear TF). Character
-   n-grams make the model robust to misspellings and obfuscated words.
+   n-grams are meant to catch misspellings and obfuscated words (see the ablation below for
+   how much they actually add).
 3. **Models**: Complement Naive Bayes, Logistic Regression and Linear SVM, the linear ones with
    `class_weight="balanced"` to handle the 6% minority class.
 4. **Evaluation**: stratified 80/20 split, **macro F1** and **hate-speech F1** (accuracy is
@@ -51,6 +52,26 @@ Best model (Linear SVM), per class:
 | hate_speech | 0.478 | 0.416 | 0.445 |
 | offensive | 0.951 | 0.931 | 0.941 |
 | neither | 0.815 | 0.928 | 0.868 |
+
+### What each choice is worth
+
+Ablations with the Linear SVM on the same split (`C = 0.3`), changing one thing at a time:
+
+| Variant | Macro F1 | Hate speech F1 |
+|---|---:|---:|
+| Word + char n-grams, balanced class weights (final) | **0.751** | **0.445** |
+| Word n-grams only | 0.747 | 0.445 |
+| Character n-grams only | 0.735 | 0.419 |
+| Word + char, **no** class weights | 0.711 | 0.329 |
+
+- **Class weights are the choice that matters**: without them the 6% minority class is
+  swamped by the majority and hate-speech F1 drops from 0.445 to 0.329.
+- **Character n-grams add little** on this dataset (+0.004 macro F1, no change on the hate
+  class). They are kept because they are cheap and can help on obfuscated
+  spellings that the word vocabulary has never seen, but the honest conclusion is that the
+  word features carry almost all of the signal.
+- Accuracy is not reported on purpose: answering *offensive* to everything already scores
+  77%.
 
 **Takeaways.** Separating offensive language from neutral text is easy; separating *hate
 speech* from *offensive* language is not. Most hate-speech errors are predicted as
@@ -90,6 +111,15 @@ src/hate_speech/
 notebooks/          # analysis notebook
 tests/              # pytest (synthetic, neutral examples only)
 ```
+
+## Validation
+
+- Tests run on synthetic, neutral sentences only (no offensive text in the repository):
+  preprocessing rules, idempotence, every candidate model trains and predicts, and the
+  loader maps class ids and rejects malformed files.
+- The split is stratified with a fixed seed, so the numbers above are reproducible with
+  `hate-speech train`.
+- CI runs ruff (lint and format), mypy and pytest.
 
 ## Possible improvements
 
