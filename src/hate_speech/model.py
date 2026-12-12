@@ -19,12 +19,26 @@ from .preprocess import clean_tweet
 
 def features() -> FeatureUnion:
     """Word uni/bi-grams + character 2-5-grams (robust to misspellings and obfuscation)."""
-    return FeatureUnion([
-        ("word", TfidfVectorizer(preprocessor=clean_tweet, ngram_range=(1, 2), min_df=2,
-                                 sublinear_tf=True)),
-        ("char", TfidfVectorizer(preprocessor=clean_tweet, analyzer="char_wb",
-                                 ngram_range=(2, 5), min_df=3, sublinear_tf=True)),
-    ])
+    return FeatureUnion(
+        [
+            (
+                "word",
+                TfidfVectorizer(
+                    preprocessor=clean_tweet, ngram_range=(1, 2), min_df=2, sublinear_tf=True
+                ),
+            ),
+            (
+                "char",
+                TfidfVectorizer(
+                    preprocessor=clean_tweet,
+                    analyzer="char_wb",
+                    ngram_range=(2, 5),
+                    min_df=3,
+                    sublinear_tf=True,
+                ),
+            ),
+        ]
+    )
 
 
 def candidate_models(seed: int = 42) -> dict[str, Pipeline]:
@@ -35,15 +49,21 @@ def candidate_models(seed: int = 42) -> dict[str, Pipeline]:
     """
     return {
         "complement_nb": Pipeline([("features", features()), ("clf", ComplementNB(alpha=0.3))]),
-        "logreg": Pipeline([
-            ("features", features()),
-            ("clf", LogisticRegression(class_weight="balanced", max_iter=2000,
-                                       random_state=seed)),
-        ]),
-        "linear_svm": Pipeline([
-            ("features", features()),
-            ("clf", LinearSVC(C=0.3, class_weight="balanced", random_state=seed)),
-        ]),
+        "logreg": Pipeline(
+            [
+                ("features", features()),
+                (
+                    "clf",
+                    LogisticRegression(class_weight="balanced", max_iter=2000, random_state=seed),
+                ),
+            ]
+        ),
+        "linear_svm": Pipeline(
+            [
+                ("features", features()),
+                ("clf", LinearSVC(C=0.3, class_weight="balanced", random_state=seed)),
+            ]
+        ),
     }
 
 

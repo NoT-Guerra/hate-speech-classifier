@@ -1,7 +1,7 @@
 """Command line entry point.
 
-    hate-speech train            # download data, compare models, save the best
-    hate-speech predict "text"   # classify one or more sentences
+hate-speech train            # download data, compare models, save the best
+hate-speech predict "text"   # classify one or more sentences
 """
 
 from __future__ import annotations
@@ -32,8 +32,9 @@ def cmd_train(args: argparse.Namespace) -> None:
     best = results[0]
     args.out.parent.mkdir(parents=True, exist_ok=True)
     joblib.dump(fitted[best.name], args.out)
-    metrics = {r.name: {"macro_f1": round(r.macro_f1, 4), "hate_f1": round(r.hate_f1, 4)}
-               for r in results}
+    metrics = {
+        r.name: {"macro_f1": round(r.macro_f1, 4), "hate_f1": round(r.hate_f1, 4)} for r in results
+    }
     args.out.with_suffix(".metrics.json").write_text(json.dumps(metrics, indent=2))
     print(f"Best model: {best.name} -> {args.out}")
 
